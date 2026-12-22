@@ -1,0 +1,365 @@
+{
+  "info": {
+    "_postman_id": "7f3a1c9e-4d8b-4a2e-9c11-eventhub-api",
+    "name": "EventHub - Events & Reservations API",
+    "description": "Corrected Postman collection for EventHub Events and Reservations endpoints, including nested reservations, seat validation/locking, filtering, and atomic cancellation.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "eventId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "reservationId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Events",
+      "item": [
+        {
+          "name": "List Events",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/events/",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "events", ""]
+            }
+          }
+        },
+        {
+          "name": "Create Event",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    if (data && data.id) {",
+                  "        pm.collectionVariables.set('eventId', String(data.id));",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Indie Night\",\n  \"venue\": \"City Hall\",\n  \"date\": \"2027-02-14\",\n  \"total_seats\": 100,\n  \"available_seats\": 100,\n  \"status\": \"UPCOMING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/events/",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "events", ""]
+            }
+          }
+        },
+        {
+          "name": "Create Event (Invalid - available_seats > total_seats)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Invalid Event\",\n  \"venue\": \"Hall A\",\n  \"date\": \"2027-04-01\",\n  \"total_seats\": 10,\n  \"available_seats\": 15,\n  \"status\": \"UPCOMING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/events/",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "events", ""]
+            }
+          }
+        },
+        {
+          "name": "Retrieve Event",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/events/{{eventId}}/",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "events", "{{eventId}}", ""]
+            }
+          }
+        },
+        {
+          "name": "Partial Update Event (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ONGOING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/events/{{eventId}}/",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "events", "{{eventId}}", ""]
+            }
+          }
+        },
+        {
+          "name": "Replace Event (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Indie Night Updated\",\n  \"venue\": \"City Hall\",\n  \"date\": \"2027-02-14\",\n  \"total_seats\": 100,\n  \"available_seats\": 90,\n  \"status\": \"UPCOMING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/events/{{eventId}}/",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "events", "{{eventId}}", ""]
+            }
+          }
+        },
+        {
+          "name": "Delete Event",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/events/{{eventId}}/",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "events", "{{eventId}}", ""]
+            }
+          }
+        },
+        {
+          "name": "List Event Reservations (Nested Action)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/events/{{eventId}}/reservations/",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "events", "{{eventId}}", "reservations", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reservations",
+      "item": [
+        {
+          "name": "List Reservations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reservations", ""]
+            }
+          }
+        },
+        {
+          "name": "List Reservations Filtered by Event",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/?event={{eventId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reservations", ""],
+              "query": [
+                {
+                  "key": "event",
+                  "value": "{{eventId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Reservation (Atomic Seat Deduction)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    if (data && data.id) {",
+                  "        pm.collectionVariables.set('reservationId', String(data.id));",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event\": 1,\n  \"attendee_name\": \"Meera Nair\",\n  \"attendee_email\": \"meera@example.com\",\n  \"seats_reserved\": 4,\n  \"status\": \"CONFIRMED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reservations", ""]
+            }
+          }
+        },
+        {
+          "name": "Create Reservation (Overbooking - Expect 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event\": 1,\n  \"attendee_name\": \"Overflow User\",\n  \"attendee_email\": \"overflow@example.com\",\n  \"seats_reserved\": 9999,\n  \"status\": \"CONFIRMED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reservations", ""]
+            }
+          }
+        },
+        {
+          "name": "Retrieve Reservation",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{reservationId}}/",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reservations", "{{reservationId}}", ""]
+            }
+          }
+        },
+        {
+          "name": "Update Reservation (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"attendee_name\": \"Meera Nair Updated\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{reservationId}}/",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reservations", "{{reservationId}}", ""]
+            }
+          }
+        },
+        {
+          "name": "Cancel Reservation (Refund Seats)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{reservationId}}/cancel/",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reservations", "{{reservationId}}", "cancel", ""]
+            }
+          }
+        },
+        {
+          "name": "Delete Reservation",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{reservationId}}/",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reservations", "{{reservationId}}", ""]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

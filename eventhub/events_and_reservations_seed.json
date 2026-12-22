@@ -1,0 +1,80 @@
+{
+    "events": [
+      {
+        "id": 1,
+        "title": "Indie Night",
+        "venue": "City Hall",
+        "date": "2027-02-14",
+        "total_seats": 100,
+        "available_seats": 94,
+        "status": "UPCOMING",
+        "source": "tests.EventReservationAPITests.setUpTestData"
+      },
+      {
+        "id": 2,
+        "title": "Django Talk",
+        "venue": "Tech Hub",
+        "date": "2027-03-10",
+        "total_seats": 10,
+        "available_seats": 6,
+        "status": "UPCOMING",
+        "source": "tests.test_reservation_create_deducts_seats_and_filters_by_event"
+      },
+      {
+        "id": 3,
+        "title": "Indie Night Updated",
+        "venue": "City Hall",
+        "date": "2027-02-14",
+        "total_seats": 100,
+        "available_seats": 90,
+        "status": "UPCOMING",
+        "source": "postman.Replace Event (PUT)"
+      }
+    ],
+    "reservations": [
+      {
+        "id": 1,
+        "event": 1,
+        "event_title": "Indie Night",
+        "attendee_name": "Aarav Sharma",
+        "attendee_email": "aarav@example.com",
+        "seats_reserved": 6,
+        "status": "CONFIRMED",
+        "created_at": "2027-01-10T10:00:00Z",
+        "source": "tests.EventReservationAPITests.setUpTestData"
+      },
+      {
+        "id": 2,
+        "event": 1,
+        "event_title": "Indie Night",
+        "attendee_name": "Rohan Verma",
+        "attendee_email": "rohan@example.com",
+        "seats_reserved": 2,
+        "status": "CANCELLED",
+        "created_at": "2027-01-11T12:30:00Z",
+        "source": "tests.EventReservationAPITests.setUpTestData"
+      },
+      {
+        "id": 3,
+        "event": 2,
+        "event_title": "Django Talk",
+        "attendee_name": "Meera Nair",
+        "attendee_email": "meera@example.com",
+        "seats_reserved": 4,
+        "status": "CONFIRMED",
+        "created_at": "2027-01-15T16:15:00Z",
+        "source": "tests.test_reservation_create_deducts_seats_and_filters_by_event"
+      },
+      {
+        "id": 4,
+        "event": 3,
+        "event_title": "Indie Night Updated",
+        "attendee_name": "Meera Nair Updated",
+        "attendee_email": "meera@example.com",
+        "seats_reserved": 4,
+        "status": "CONFIRMED",
+        "created_at": "2027-01-20T09:45:00Z",
+        "source": "postman.Create Reservation + Update Reservation (PATCH)"
+      }
+    ]
+  }
